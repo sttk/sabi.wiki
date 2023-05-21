@@ -45,7 +45,7 @@ The code of an error which indicates no error is as follows:
 
 ```
 (error)
-    err := nil
+    var err error = nil
 ```
 ```
 (sabi.Err)
