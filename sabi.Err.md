@@ -111,7 +111,8 @@ fmt.Printf("Name = %s\n", reason.Name)
 ```
 
 In addition, `sabi.Err` provides another way to get informations in itself, `Get` method and `Situation` method.
-`Get` method gets a field value of an error reason by a field name, and `Situation` method gets all fields of an error reason with a map. Since these two methods are not needed to cast type, the code become more simple. However both of these methods uses reflection features of Golang, and take more time to process. Therefore, these two method should be used only in test code.
+`Get` method gets a field value of an error reason by a field name, and `Situation` method gets all fields of an error reason with a map. Since these two methods are not needed to cast type, the code become more simple.
+However both of these methods uses reflection features of Golang, and take more time to process. Therefore, these two method should be suppressed to use.
 
 ```
 type FailToDoSomething struct { Name string }
