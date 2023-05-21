@@ -52,3 +52,31 @@ The code of an error which indicates no error is as follows:
     err := sabi.Ok()
 ````
 
+## Distinction of error kinds
+
+To distinct error kinds, a type switch statement can be used.
+For Golang `error`, type switch is applied to a type of an error.
+
+```
+    switch err.(type) {
+    case nil:
+        ...
+    case FailToDoSomethingError:
+        ...
+    default;
+        ...
+    }
+```
+
+For `sabi.Err`, type switch is applied to a type of its reason.
+
+```
+    switch err.Reason().(type) {
+    case nil:
+        ...
+    case FailToDoSomething:
+        ...
+    default:
+        ...
+    }     
+```
