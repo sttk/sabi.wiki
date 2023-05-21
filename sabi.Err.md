@@ -80,3 +80,47 @@ For `sabi.Err`, type switch is applied to a type of its reason.
         ...
     }     
 ```
+
+## Getting informations in an error
+
+Since Golang `error` is an interface for a structure type, error informations are held in its structure fields.
+These field values can be gotten with type cast of the error structure.
+
+```
+type FailToDoSomethingError struct { Name string }
+func (e FailToDoSomethingError) Error() string { ... }
+
+func doSomething() error { ... }
+
+err := doSomething()
+casted, ok := err.(FailToDoSomethingError)
+fmt.Printf("Name = %s\n", casted.Name)
+```
+
+`sabi.Err` is also a structure type but it holds another structure type which indicates a reason of the error, and error informations are held in the fields of the reason structure type.
+These field values can be gotten with type cast of the reason structure.
+
+```
+type FailToDoSomething struct { Name string }
+
+func doSomething() sabi.Err { ... }
+
+err := doSomething()
+reason, ok := err.Reason().(FailToDoSomething)
+fmt.Printf("Name = %s\n", reason.Name)
+```
+
+In addition, `sabi.Err` provides another way to get informations in itself, `Get` method and `Situation` method.
+`Get` method gets a field value of an error reason by a field name, and `Situation` method gets all fields of an error reason with a map. Since these two methods are not needed to cast type, the code become more simple. However both of these methods uses reflection features of Golang, and take more time to process. Therefore, these two method should be used only in test code.
+
+```
+type FailToDoSomething struct { Name string }
+
+func doSomething() sabi.Err { ... }
+
+err := doSomething()
+fmt.Printf("Name = %s\n", reason.Get("Name"))
+
+m := err.Situation()
+fmt.Printf("Name = %s\n", m["Name"])
+```
