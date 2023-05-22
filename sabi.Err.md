@@ -141,7 +141,7 @@ In general, a function returns an error, and the error is checked if it is non e
     return doNextThing()
 ```
 
-In the case using Sabi framework, the similar code can be written by using `IfOk`, `IfNotOf`, `IfEither` methods, like:
+In the case using Sabi framework, the similar code can be written more simply by using `IfOk` methods, like:
 
 ```
     func doSomething() sabi.Err { ... }
