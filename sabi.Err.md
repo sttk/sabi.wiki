@@ -87,27 +87,27 @@ Since Golang `error` is an interface for a structure type, error informations ar
 These field values can be gotten with type cast of the error structure.
 
 ```
-type FailToDoSomethingError struct { Name string }
-func (e FailToDoSomethingError) Error() string { ... }
+    type FailToDoSomethingError struct { Name string }
+    func (e FailToDoSomethingError) Error() string { ... }
 
-func doSomething() error { ... }
+    func doSomething() error { ... }
 
-err := doSomething()
-casted, ok := err.(FailToDoSomethingError)
-fmt.Printf("Name = %s\n", casted.Name)
+    err := doSomething()
+    casted, ok := err.(FailToDoSomethingError)
+    fmt.Printf("Name = %s\n", casted.Name)
 ```
 
 `sabi.Err` is also a structure type but it holds another structure type which indicates a reason of the error, and error informations are held in the fields of the reason structure type.
 These field values can be gotten with type cast of the reason structure.
 
 ```
-type FailToDoSomething struct { Name string }
+    type FailToDoSomething struct { Name string }
 
-func doSomething() sabi.Err { ... }
+    func doSomething() sabi.Err { ... }
 
-err := doSomething()
-reason, ok := err.Reason().(FailToDoSomething)
-fmt.Printf("Name = %s\n", reason.Name)
+    err := doSomething()
+    reason, ok := err.Reason().(FailToDoSomething)
+    fmt.Printf("Name = %s\n", reason.Name)
 ```
 
 In addition, `sabi.Err` provides another way to get informations in itself, `Get` method and `Situation` method.
@@ -115,13 +115,39 @@ In addition, `sabi.Err` provides another way to get informations in itself, `Get
 However both of these methods uses reflection features of Golang, and take more time to process. Therefore, these two method should be suppressed to use.
 
 ```
-type FailToDoSomething struct { Name string }
+    type FailToDoSomething struct { Name string }
 
-func doSomething() sabi.Err { ... }
+    func doSomething() sabi.Err { ... }
 
-err := doSomething()
-fmt.Printf("Name = %s\n", reason.Get("Name"))
+    err := doSomething()
+    fmt.Printf("Name = %s\n", reason.Get("Name"))
 
-m := err.Situation()
-fmt.Printf("Name = %s\n", m["Name"])
+    m := err.Situation()
+    fmt.Printf("Name = %s\n", m["Name"])
 ```
+
+## Error check for next functions
+
+In general, a function returns an error, and the error is checked if it is non error, then next function is executed. The example code is following:
+
+```
+    func doSomething() error { ... }
+    func doNextThing() error { ... }
+    
+    err := doSomething()
+    if err != null {
+        return err
+    }
+    return doNextThing()
+```
+
+In the case using Sabi framework, the similar code can be written by using `IfOk`, `IfNotOf`, `IfEither` methods, like:
+
+```
+    func doSomething() sabi.Err { ... }
+    func doNextThing() sabi.Err { ... }
+
+    return doSomething().IfOk(doNextThing)
+```
+
+In Sabi framework, a function with the signature `func() sabi.Err` can be operated as a 'runner' and used with `sabi.RunSeq` or `sabi.RunPara`, etc, too.
