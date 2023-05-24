@@ -176,5 +176,5 @@ The following code is a sample of adding error notification handlers:
 
 ---
 (stdout)
-2023-05-25T00:34:20 (a_test.go:19) {reason=FailToDoSomething, Name=abc}
+2023-05-25T00:34:20 (main.go:19) {reason=FailToDoSomething, Name=abc}
 ```
