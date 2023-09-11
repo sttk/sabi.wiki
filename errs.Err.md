@@ -1,7 +1,7 @@
 Error handling in Sabi framework is a little unique.
-Sabi uses `sabi.Err` type instead of Golang standard `error`.
-`sabi.Err` takes an any structure type which indicates a reason of an error on creating it.
-And `sabi.Err` has some functionalities to make it easier to hold and get error informations.
+Sabi uses `errs.Err` type instead of Golang standard `error`.
+`errs.Err` takes an any structure type which indicates a reason of an error on creating it.
+And `errs.Err` has some functionalities to make it easier to hold and get error informations.
 
 ## Creating an error
 
@@ -17,13 +17,13 @@ The amount of these codes are non-negligible, and demotivate to implements a lot
     err := FailToDoSomethingError{Name:name, Amount:amount　}
 ```
 
-On the other hand, The code which creates a `sabi.Err` is easier, as follows.
-It is only needed for `sabi.Err` to implement a structure type.
+On the other hand, The code which creates a `errs.Err` is easier, as follows.
+It is only needed for `errs.Err` to implement a structure type.
 
 ```
-(sabi.Err)
+(errs.Err)
     type FailToDoSomething struct { Name string, Amount int }
-    err := sabi.NewErr(FailToDoSomething{Name:name, Amount:amount})
+    err := errs.New(FailToDoSomething{Name:name, Amount:amount})
 ```
 
 If there is a causing error, the code to create an error becomes as follows:
@@ -36,9 +36,9 @@ If there is a causing error, the code to create an error becomes as follows:
     err := FailToDoSomethingError{Name:name, Amount:amount, Cause:cause }
 ```
 ```
-(sabi.Err)
+(errs.Err)
     type FailToDoSomething struct { Name string, Amount int }
-    err := sabi.NewErr(FailToDoSomething{Name:name, Amount:amount}, cause)
+    err := errs.New(FailToDoSomething{Name:name, Amount:amount}, cause)
 ```
 
 The code of an error which indicates no error is as follows:
@@ -48,8 +48,8 @@ The code of an error which indicates no error is as follows:
     var err error = nil
 ```
 ```
-(sabi.Err)
-    err := sabi.Ok()
+(errs.Err)
+    err := errs.Ok()
 ````
 
 ## Distinction of error kinds
@@ -68,7 +68,7 @@ For Golang `error`, type switch is applied to a type of an error.
     }
 ```
 
-For `sabi.Err`, type switch is applied to a type of its reason.
+For `errs.Err`, type switch is applied to a type of its reason.
 
 ```
     switch err.Reason().(type) {
@@ -97,27 +97,27 @@ These field values can be gotten with type cast of the error structure.
     fmt.Printf("Name = %s\n", casted.Name)
 ```
 
-`sabi.Err` is also a structure type but it holds another structure type which indicates a reason of the error, and error informations are held in the fields of the reason structure type.
+`errs.Err` is also a structure type but it holds another structure type which indicates a reason of the error, and error informations are held in the fields of the reason structure type.
 These field values can be gotten with type cast of the reason structure.
 
 ```
     type FailToDoSomething struct { Name string }
 
-    func doSomething() sabi.Err { ... }
+    func doSomething() errs.Err { ... }
 
     err := doSomething()
     reason, ok := err.Reason().(FailToDoSomething)
     fmt.Printf("Name = %s\n", reason.Name)
 ```
 
-In addition, `sabi.Err` provides another way to get informations in itself, `Get` method and `Situation` method.
+In addition, `errs.Err` provides another way to get informations in itself, `Get` method and `Situation` method.
 `Get` method gets a field value of an error reason by a field name, and `Situation` method gets all fields of an error reason with a map. Since these two methods are not needed to cast type, the code become more simple.
 However both of these methods uses reflection features of Golang, and take more time to process. Therefore, these two method should be suppressed to use.
 
 ```
     type FailToDoSomething struct { Name string }
 
-    func doSomething() sabi.Err { ... }
+    func doSomething() errs.Err { ... }
 
     err := doSomething()
     fmt.Printf("Name = %s\n", reason.Get("Name"))
@@ -144,35 +144,35 @@ In general, a function returns an error, and the error is checked if it is non e
 In the case using Sabi framework, the similar code can be written more simply by using `IfOk` methods, like:
 
 ```
-    func doSomething() sabi.Err { ... }
-    func doNextThing() sabi.Err { ... }
+    func doSomething() errs.Err { ... }
+    func doNextThing() errs.Err { ... }
 
     return doSomething().IfOk(doNextThing)
 ```
 
-In Sabi framework, a function with the signature `func() sabi.Err` can be operated as a 'runner' and used with `sabi.RunSeq` or `sabi.RunPara`, etc, too.
+In Sabi framework, a function with the signature `func() errs.Err` can be operated as a 'runner' and used with `sabi.Seq` or `sabi.Para`, etc, too.
 
 ## Error notifications
 
-`sabi.Err` supports notification of error creations.
-Notification handlers can be registered with `sabi.AddSyncErrHandler`, which is for synchronous handling, or `sabi.AddAsyncHandler`, which is for asynchronous handling.
-When a `sabi.Err` is created with `sabi.NewErr` function, those registered handlers are executed in the function.
-Handlers are passed a `sabi.Err` instance and a `sabi.ErrOccasion` instance.
-`sabi.ErrOccasion` is a structure having time when the error occurred,  file name and line number where the error occurred.
+`errs.Err` supports notification of error creations.
+Notification handlers can be registered with `errs.AddSyncHandler`, which is for synchronous handling, or `errs.AddAsyncHandler`, which is for asynchronous handling.
+When a `errs.Err` is created with `errs.New` function, those registered handlers are executed in the function.
+Handlers are passed a `errs.Err` instance and a `errs.ErrOcc` instance.
+`errs.ErrOcc` is a structure having time when the error occurred,  file name and line number where the error occurred.
 
 The following code is a sample of adding error notification handlers:
 
 ```
-    sabi.AddSyncErrHandler(func(err sabi.Err, occ sabi.ErrOccasion) {
+    errs.AddSyncHandler(func(err errs.Err, occ errs.ErrOcc) {
         fmt.Printf("%s (%s:%d) %v\n",
             occ.Time().Format("2006-01-02T15:04:05"),
             occ.File(), occ.Line(), err)
     })
-    sabi.FixErrCfgs()
+    errs.FixCfg()
 
     type FailToDoSomething struct {Name string}
 
-    sabi.NewErr(FailToDoSomething{Name:"abc"})
+    errs.New(FailToDoSomething{Name:"abc"})
 
 ---
 (stdout)
