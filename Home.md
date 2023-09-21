@@ -1,3 +1,3 @@
 ### Table of contents
 
-- [sabi.Err](https://github.com/sttk-go/sabi/wiki/sabi.Err)
+- [errs.Err](https://github.com/sttk-go/sabi/wiki/errs.Err)
