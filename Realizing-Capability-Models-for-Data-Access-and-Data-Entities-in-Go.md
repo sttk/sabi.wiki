@@ -126,6 +126,9 @@ By directly extending sabi's core philosophy [1] from the data access layer to d
 
 In this proposal, the domain entity (`User`) is intentionally constructed as an **"all-powerful implementation body" that comprehensively defines Getters and Setters for all fields**. This ensures that any changes to the underlying database schema or core specifications can be absorbed and managed in one centralized location, eliminating the fragmentation drawbacks of scattered DTOs [6].
 
+#### Mitigating Boilerplate with Code Generation
+While centralizing Getters and Setters provides significant architectural safety, manually implementing these methods for entities with a massive number of fields introduces substantial boilerplate code. To prevent this from degrading developer experience, it is highly recommended to leverage Go's `go generate` directive alongside AST (Abstract Syntax Tree) parsing utilities. By automatically generating the comprehensive Getters, Setters, and even the Capability View interfaces from the struct definitions, teams can maintain the strict safety guarantees of this model while minimizing manual implementation costs.
+
 ```go
 type User struct {
     Id         int64
