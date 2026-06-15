@@ -262,7 +262,7 @@ By comprehensively defining Getters and Setters on the entity side, data model m
 
 * **[1] Sato, T. (@sttk).** *sabi: A Go package framework implementing the Data Access Capability Model.* GitHub Repository. `https://github.com/sttk/sabi`
 
-## Sources (AI Consuluted)
+## Sources (AI Consulted)
 
 * **[2] Evans, E. (2003).** *Domain-Driven Design: Tackling Complexity in the Heart of Software.* Addison-Wesley Professional. (Specifically regarding the *Entity* and *Repository* patterns).
 * **[3] The Go Authors.** *Effective Go: Embedding.* Official Go Documentation (golang.org).
