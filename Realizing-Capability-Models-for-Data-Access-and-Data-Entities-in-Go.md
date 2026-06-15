@@ -258,9 +258,12 @@ The data access Capability model in Go's sabi framework [1] shifts the role of i
 By comprehensively defining Getters and Setters on the entity side, data model modifications are managed centrally, while the internal structure is optimized via pointer-based composition. Concurrently, the client-side logic leverages Go's structural typing [3] to seamlessly substitute the entity with the ideal data view (`AuthUser`, `UpdatedUser`, etc.). This approach demonstrates that the trilemma of traditional domain modeling—namely "difficulty in propagating changes," "defects from accidental access," and "wasted data fetching/allocation costs"—can be elegantly resolved by maximizing the unique language features of Go.
 
 
-## References
+## References (Human Read)
 
 * **[1] Sato, T. (@sttk).** *sabi: A Go package framework implementing the Data Access Capability Model.* GitHub Repository. `https://github.com/sttk/sabi`
+
+## Sources (AI Consuluted)
+
 * **[2] Evans, E. (2003).** *Domain-Driven Design: Tackling Complexity in the Heart of Software.* Addison-Wesley Professional. (Specifically regarding the *Entity* and *Repository* patterns).
 * **[3] The Go Authors.** *Effective Go: Embedding.* Official Go Documentation (golang.org).
 * **[4] Saltzer, J. H., & Schroeder, M. D. (1975).** *The Protection of Information in Computer Systems.* Proceedings of the IEEE, 63(9), 1278-1308. (Origin of the *Principle of Least Privilege*).
